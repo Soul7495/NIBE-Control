@@ -1,3 +1,8 @@
+# 0.11.1
+- Fix: Leere Dashboard-Seite unter HA 2026.12. NIBE-Bereichseinstellungen kollidieren nicht mehr mit dem reservierten Kartenfeld `visibility`.
+- Bestehende Dashboard-Strategien, manuelle Zuordnungen und Bereichseinstellungen bleiben erhalten; generierte Karten verwenden `feature_visibility`.
+- 123 Tests, Produktions-Build und Syntaxprüfung bestanden. Visueller Browser-/HA-Livecheck weiterhin offen; siehe `docs/REVIEW-0.11.1.md`.
+
 # 0.9.1
 - 69 Tests, Build, Syntaxprüfung und statischer Audit bestanden; neue Version noch nicht live auf HA/Zielgeräten geprüft.
 - Fix aus Android-Livevideo: sichere Sensor-/Number-Aliasauflösung für Gradminuten; echte Konflikte behalten explizite Kandidaten.
@@ -135,5 +140,6 @@
 - Wartungsdatum und Monatsintervall direkt im Lüftungsbereich einrichten; nach zweiter Bestätigung werden erforderliche HA-Helfer angelegt und dauerhaft genutzt.
 - Bestehende Datumsmappings bleiben unterstützt. Keine NIBE-Installateurwerte werden geschrieben.
 - 33 Tests, Build und Syntaxprüfung; reales HA-/Browserlayout noch nicht geprüft.
+
 
 

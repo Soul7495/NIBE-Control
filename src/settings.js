@@ -4,6 +4,12 @@ export const FEATURE_ROLES = {
  ventilation:['ventilationSupply','ventilationExtract'],
  evcc:['evccEnabled','evccCharging','evccMode','evccAction']
 };
+// `visibility` on a Lovelace card belongs to HA's conditional renderer.
+// Strategies keep their saved preferences; generated cards use a separate key.
+export function featureVisibility(config){
+ const value=config?.feature_visibility??config?.visibility;
+ return value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+}
 export function entityCompatible(role,id,state,spec){
  const domain=String(id||'').split('.')[0];
  if(role==='alarmActive')return domain==='binary_sensor'||(domain==='sensor'&&!state?.attributes?.unit_of_measurement&&(!state||['0','1','unknown','unavailable'].includes(String(state.state).toLowerCase())));
@@ -31,6 +37,7 @@ export function mergeDashboardSettings(raw,settings){
 export function settingSnapshot(raw){
  const s=raw?.strategy||raw||{};
  const sort=obj=>Object.fromEntries(Object.entries(obj||{}).sort(([a],[b])=>a.localeCompare(b)));
- return JSON.stringify({profile:s.profile||'auto',config_entry_id:s.config_entry_id||null,mappings:sort(s.mappings),visibility:sort(s.visibility),setup_complete:!!s.setup_complete});
+ return JSON.stringify({profile:s.profile||'auto',config_entry_id:s.config_entry_id||null,mappings:sort(s.mappings),visibility:sort(featureVisibility(s)),setup_complete:!!s.setup_complete});
 }
+
 

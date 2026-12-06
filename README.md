@@ -1,4 +1,10 @@
-# NIBE Control 0.11.0
+# NIBE Control 0.11.1
+
+## Fix für Home Assistant 2026.12
+
+0.11.1 behebt die leere Dashboard-Seite durch einen Konflikt mit Home Assistants Karten-Sichtbarkeit. Die Strategie übergibt Bereichseinstellungen jetzt als `feature_visibility` an die Karte. Deine gespeicherte Strategie mit `visibility`, Geräteauswahl und Zuordnungen bleibt gültig.
+
+In HACS/Marketplace aktualisieren und anschließend die HA-Seite vollständig neu laden. In der App das Frontend neu laden. Kein neues Dashboard anlegen und den Strategie-YAML nicht ändern. Nur bei manuell eingebundenen Einzelkarten das NIBE-Bereichsmapping von `visibility` in `feature_visibility` umbenennen; native HA-Sichtbarkeitslisten nicht verändern. Details und Testgrenzen: [Review 0.11.1](docs/REVIEW-0.11.1.md).
 
 ## Neu in 0.5.0
 Erkennbare Außen-/Inneneinheit mit exakt angeschlossenen Leitungen. Heizkreis und Warmwasser bleiben auf jedem Display sichtbar. Betriebsart und Animation wechseln live, ohne die Oberfläche neu aufzubauen.
@@ -165,3 +171,4 @@ Quellen:
 - https://github.com/home-assistant/core/blob/2026.11.1/homeassistant/helpers/update_coordinator.py
 
 Verifikation und reale Testgrenzen: `docs/REVIEW-0.11.0.md`.
+

@@ -1,10 +1,10 @@
-/* NIBE Control 0.11.0 — local Home Assistant dashboard */
+/* NIBE Control 0.11.1 — local Home Assistant dashboard */
 import { ncNumber, ncBinary, ncOperating, ncSg, ncEvccMode, ncToday, ncFilterDate, ncHistoryPoints, ncHistoryPath, ncHistoryValue, ncHistoryScale, ncHistoryStats, ncPvAction, ncPriority, ncAlarm } from './state.js';
 import { PROFILE as DEVICE_PROFILE, resolveDiscovery, WRITE_ALLOWLIST, DEVICE_PROFILES, deviceProfile } from './profile.js';
-import { FEATURE_ROLES, entityCompatible, capabilityState, mergeDashboardSettings, settingSnapshot } from './settings.js';
+import { FEATURE_ROLES, featureVisibility, entityCompatible, capabilityState, mergeDashboardSettings, settingSnapshot } from './settings.js';
 import { ncWorkbook, ncExportTables } from './history-export.js';
 import { ncSnapshotState, ncDeadline } from './sync.js';
-const VERSION = "0.11.0";
+const VERSION = "0.11.1";
 const PROFILE=Object.fromEntries(Object.entries(DEVICE_PROFILE.roles).map(([role,p])=>[role,{r:p.register,e:p.entity,a:p.attribute,l:p.label+(role==='compressorHz'?' Ist':role==='requestedHz'?' Soll':''),t:['compressorHz','requestedHz'].includes(role)?null:p.tag,u:p.unit,req:p.group==='recommended'||role==='sgA'||role==='sgB',diag:p.group==='diagnostic'||['electrical','compressorHz','compressorStatus','priority','sgMode','alarm','defrost'].includes(role),optional:p.group==='optional'}]));
 const INVALID = new Set(["unknown","unavailable","none","null",""]);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -165,7 +165,7 @@ class NibeControlCard extends HTMLElement {
 
   return `<section class="panel setup"><div class="title"><div><small>COMMUNITY · EINRICHTUNG</small><h2>Deine Anlage, deine Werte</h2></div></div><p class="hint">Automatische Vorschläge prüfen oder später jederzeit korrigieren. Änderungen wirken erst nach „Einrichtung speichern“ und gelten für dieses Dashboard auf allen Displays.</p><form id="community-setup" novalidate><fieldset><legend>1 · Anlage auswählen</legend><label for="installation">NIBE-Installation</label><select id="installation"><option value="">Automatisch / andere Integration</option>${(this.discovery?.entries||[]).map(id=>`<option value="${esc(id)}" ${id===(this.config.config_entry_id||this.discovery.selected)?'selected':''}>${esc(this.devices?.find(d=>d.config_entries?.includes(id))?.name||'NIBE')} · ${esc(id.slice(-6))}</option>`).join('')}</select><label for="device-profile">Wärmepumpenprofil</label><select id="device-profile"><option value="auto">Automatisch erkennen</option>${Object.entries(DEVICE_PROFILES).map(([id,p])=>`<option value="${id}" ${id===this.config.profile?'selected':''}>${esc(p.model)}</option>`).join('')}</select><p class="hint" data-profile-evidence>${esc(this.activeProfile?.verified||'')}</p><p data-discovery-error>${this.discoveryError?'Registry nicht erreichbar. Manuelle Zuordnung bleibt möglich.':''}</p></fieldset>
    <fieldset><legend>2 · Messwerte zuordnen</legend><p class="hint">Wähle Automatisch, Manuell zuordnen oder Nicht verwenden. Bei Manuell wählst du eine aktivierte Entity aus der Liste. Raumtemperatur kann auch von einem anderen Temperatursensor kommen.</p>${groups.map(([title,roles],index)=>`<details class="mapping-group" ${index===0?'open':''}><summary>${title}</summary>${roles.map(role=>this.mappingField(role)).join('')}</details>`).join('')}</fieldset>
-   <fieldset><legend>3 · Bereiche anzeigen</legend>${Object.keys(FEATURE_ROLES).map(feature=>`<label for="visibility-${feature}">${{water:'Warmwasser',ventilation:'Lüftung',evcc:'PV / EVCC'}[feature]}</label><select id="visibility-${feature}" data-visibility="${feature}"><option value="auto">Bei vorhandenen Daten anzeigen</option><option value="hide" ${this.config.visibility?.[feature]==='hide'?'selected':''}>Ausblenden</option></select><small data-feature-status="${feature}"></small>`).join('')}<p class="hint">Ausblenden betrifft nur dieses Dashboard. Die Anlage und Automationen laufen weiter. Inaktive Bereiche bleiben hier erkennbar.</p></fieldset><p class="hint" data-setup-feedback role="status" aria-live="polite">${esc(this.setupFeedback||'Noch keine Änderungen gespeichert.')}</p><button type="submit" id="setup-save">Einrichtung speichern</button></form><aside><b>Deaktivierte Entitäten:</b> Einstellungen → Geräte & Dienste → NIBE Heat Pump → Gerät → Entitäten. Deaktivierte Entitäten anzeigen und nur benötigte Werte aktivieren.</aside></section>`;
+   <fieldset><legend>3 · Bereiche anzeigen</legend>${Object.keys(FEATURE_ROLES).map(feature=>`<label for="visibility-${feature}">${{water:'Warmwasser',ventilation:'Lüftung',evcc:'PV / EVCC'}[feature]}</label><select id="visibility-${feature}" data-visibility="${feature}"><option value="auto">Bei vorhandenen Daten anzeigen</option><option value="hide" ${featureVisibility(this.config)[feature]==='hide'?'selected':''}>Ausblenden</option></select><small data-feature-status="${feature}"></small>`).join('')}<p class="hint">Ausblenden betrifft nur dieses Dashboard. Die Anlage und Automationen laufen weiter. Inaktive Bereiche bleiben hier erkennbar.</p></fieldset><p class="hint" data-setup-feedback role="status" aria-live="polite">${esc(this.setupFeedback||'Noch keine Änderungen gespeichert.')}</p><button type="submit" id="setup-save">Einrichtung speichern</button></form><aside><b>Deaktivierte Entitäten:</b> Einstellungen → Geräte & Dienste → NIBE Heat Pump → Gerät → Entitäten. Deaktivierte Entitäten anzeigen und nur benötigte Werte aktivieren.</aside></section>`;
  }
  setupDraft(){
   const root=this.shadowRoot,mappings={...this.config.mappings};root.querySelectorAll('[data-mapping]').forEach(input=>{const role=input.dataset.mapping;const mode=root.querySelector(`[data-mapping-mode="${role}"]`)?.value||'auto';if(mode==='none')mappings[role]=null;else if(mode==='manual')mappings[role]=input.value;else delete mappings[role];});
@@ -198,12 +198,12 @@ class NibeControlCard extends HTMLElement {
    await this._hass.callWS({type:'lovelace/config/save',url_path,config:updated});submitted=true;
    const confirmed=await this._hass.callWS({type:'lovelace/config',url_path,force:true});
    if(settingSnapshot(confirmed)!==settingSnapshot(updated))throw new Error('readback');
-   this.config={...this.config,...settings,setup_complete:true};this.settingsBaseline=settingSnapshot(confirmed);this.applyDiscovery();this.helperIds={};this.findMaintenanceHelpers();this.chartInspectors={};this.setupFeedback='Einrichtung gespeichert. Gilt auf allen Displays dieses Dashboards.';this.render();this.selectPlant('heatpump');this.shadowRoot.querySelector('[data-tab="setup"]')?.click();this.loadHistory();return true;
+   const {visibility,...cardSettings}=settings;this.config={...this.config,...cardSettings,feature_visibility:visibility,setup_complete:true};this.settingsBaseline=settingSnapshot(confirmed);this.applyDiscovery();this.helperIds={};this.findMaintenanceHelpers();this.chartInspectors={};this.setupFeedback='Einrichtung gespeichert. Gilt auf allen Displays dieses Dashboards.';this.render();this.selectPlant('heatpump');this.shadowRoot.querySelector('[data-tab="setup"]')?.click();this.loadHistory();return true;
   }catch(e){message(submitted?'Speicherung übermittelt, Rückprüfung nicht möglich. Dashboard neu laden und gespeicherte Werte prüfen.':'Nicht gespeichert. Administratorrechte, Verbindung und Dashboard im Speichermodus prüfen. Eingaben bleiben erhalten.');return false;}
   finally{this.setupPending=false;fields.forEach(f=>f.disabled=false);if(button){button.disabled=false;button.textContent='Einrichtung speichern';}}
  }
  ventilationModel(){const found=(this.devices||[]).filter(d=>/ERS/i.test(d.model||'')&&(!this.discovery?.selected||d.config_entries?.includes(this.discovery.selected)));return found.length===1?found[0].model:'Lüftung';}
- feature(feature){return capabilityState(feature,this.mapping,this.registry,this._hass.states,this.config?.visibility);}
+ feature(feature){return capabilityState(feature,this.mapping,this.registry,this._hass.states,featureVisibility(this.config));}
  applyVisibility(){
   this.shadowRoot?.querySelectorAll('[data-feature]').forEach(el=>{const feature=el.dataset?.feature;if(!feature)return;if(feature==='sg'){el.hidden=this.feature('evcc').visible;return;}el.hidden=!this.feature(feature).visible||(el.id==='ventilation'&&this.selectedPlant!=='ventilation');});
   this.shadowRoot?.querySelectorAll('[data-feature-status]').forEach(el=>{if(!this.shadowRoot.getElementById('community-setup'))el.textContent=this.feature(el.dataset.featureStatus).label;});
@@ -563,7 +563,7 @@ class NibeControlCard extends HTMLElement {
 
 class NibeControlStrategy extends HTMLElement {
  static getCreateSuggestions(){return {title:"NIBE Control",icon:"mdi:heat-pump-outline"};}
- static async generate(config){return {title:config.title||"NIBE Control",views:[{title:"Anlage",path:"anlage",icon:"mdi:heat-pump-outline",type:"panel",cards:[{type:"custom:nibe-control-card",profile:config.profile||'auto',visibility:config.visibility||{},setup_complete:config.setup_complete||false,mappings:config.mappings||{},ventilation:config.ventilation||{},config_entry_id:config.config_entry_id||null}]}]};}
+ static async generate(config){return {title:config.title||"NIBE Control",views:[{title:"Anlage",path:"anlage",icon:"mdi:heat-pump-outline",type:"panel",cards:[{type:"custom:nibe-control-card",profile:config.profile||'auto',feature_visibility:featureVisibility(config),setup_complete:config.setup_complete||false,mappings:config.mappings||{},ventilation:config.ventilation||{},config_entry_id:config.config_entry_id||null}]}]};}
 }
 
 if(!customElements.get("nibe-control-card")) customElements.define("nibe-control-card",NibeControlCard);
@@ -572,4 +572,5 @@ window.customStrategies=window.customStrategies||[];
 if(!window.customStrategies.some(x=>x.type==="nibe-control")) window.customStrategies.push({type:"nibe-control",strategyType:"dashboard",name:"NIBE Control",description:"Dynamisches Technik-Dashboard für NIBE S-Serie",documentationURL:"https://github.com/Soul7495/NIBE-Control"});
 window.customCards=window.customCards||[];
 if(!window.customCards.some(x=>x.type==="nibe-control-card")) window.customCards.push({type:"nibe-control-card",name:"NIBE Control",description:"NIBE S-Serie Anlagenübersicht"});
+
 
