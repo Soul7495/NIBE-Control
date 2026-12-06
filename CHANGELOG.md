@@ -1,3 +1,8 @@
+# 0.11.2
+- Issue #3: Detailansicht bei nur einer sichtbaren Anlage automatisch öffnen. Zwei Anlagen behalten die Auswahl; vorhandene Auswahl beim Neuaufbau erhalten.
+- EVCC und Warmwasser zählen als Bereiche, nicht als zusätzliche Anlagen. Eine manuell ausgeblendete Lüftung verhindert die Direktöffnung nicht.
+- 129 Tests, Build, Syntaxprüfung und DOM-Starttest bestanden. Keine zusätzlichen Geräte-Schreibbefehle.
+
 # 0.11.1
 - Fix: Leere Dashboard-Seite unter HA 2026.12. NIBE-Bereichseinstellungen kollidieren nicht mehr mit dem reservierten Kartenfeld `visibility`.
 - Bestehende Dashboard-Strategien, manuelle Zuordnungen und Bereichseinstellungen bleiben erhalten; generierte Karten verwenden `feature_visibility`.

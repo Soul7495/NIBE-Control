@@ -93,7 +93,7 @@ test('mode switch produces manual override, auto reset and explicit exclusion wi
  assert.equal(card.setupDraft().mappings.room,'sensor.living');mode.value='auto';assert.ok(!Object.hasOwn(card.setupDraft().mappings,'room'));mode.value='none';assert.equal(card.setupDraft().mappings.room,null);assert.equal(card.setupDraft().mappings.futureRole,'sensor.future');
 });
 test('full component markup uses one discreet gear and native mapping controls without automatic setup takeover',()=>{
- const {card}=cardFixture();card.mapping={};card.shadowRoot.innerHTML='';card.bind=()=>{};card.paintValues=()=>{};card.applyVisibility=()=>{};card.selectPlant=()=>assert.fail('no forced setup');card._hass.user={is_admin:true};Object.getPrototypeOf(card).render.call(card);const html=card.shadowRoot.innerHTML;
+ const {card}=cardFixture();card.mapping={};card.shadowRoot.innerHTML='';card.bind=()=>{};card.paintValues=()=>{};card.applyVisibility=()=>{};card.selectPlant=plant=>assert.equal(plant,'heatpump','a single plant opens its details, not the setup tab');card._hass.user={is_admin:true};Object.getPrototypeOf(card).render.call(card);const html=card.shadowRoot.innerHTML;
  assert.equal((html.match(/<button[^>]*data-open-settings/g)||[]).length,1);assert.match(html,/aria-label="Einstellungen öffnen"/);assert.ok(!html.includes('>Einrichtung / Einstellungen</button>'));assert.match(html,/<select id="map-room"/);assert.ok(!html.includes('datalist'));assert.match(html,/id="history-export"/);
 });
 test('lazy manual mode actually enables the entity select and keeps the selected entity across group reopening',()=>{
@@ -108,3 +108,4 @@ test('VVM alarm activity resolves documented register 32196 and accepts its nume
  card._hass.states['sensor.alarm']=state(216);card._hass.states['sensor.class_1']=state(0);assert.match(card.diagnosticValue('alarm'),/nicht aktiv/);assert.match(card.diagnosticDetail('alarmActive'),/32196/);
  card._hass.states['sensor.class_1']=state(1);assert.match(card.diagnosticValue('alarm'),/Aktiver Alarm 216/);
 });
+

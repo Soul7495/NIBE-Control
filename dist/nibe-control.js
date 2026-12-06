@@ -1,4 +1,4 @@
-/* NIBE Control 0.11.1 — local Home Assistant dashboard */
+/* NIBE Control 0.11.2 — local Home Assistant dashboard */
 // Register 31029: yozik04/nibe, vvms320_vvms325.json / extensions.json.
 // SG contacts: NIBE VVM S320 installer manual 531158-2, AUX / SG Ready.
 const NC_INVALID = new Set(['unknown','unavailable','none','null','']);
@@ -435,7 +435,7 @@ async function ncDeadline(promise, milliseconds=30000) {
  finally {clearTimeout(timer);}
 }
 
-const VERSION = "0.11.1";
+const VERSION = "0.11.2";
 const PROFILE=Object.fromEntries(Object.entries(DEVICE_PROFILE.roles).map(([role,p])=>[role,{r:p.register,e:p.entity,a:p.attribute,l:p.label+(role==='compressorHz'?' Ist':role==='requestedHz'?' Soll':''),t:['compressorHz','requestedHz'].includes(role)?null:p.tag,u:p.unit,req:p.group==='recommended'||role==='sgA'||role==='sgB',diag:p.group==='diagnostic'||['electrical','compressorHz','compressorStatus','priority','sgMode','alarm','defrost'].includes(role),optional:p.group==='optional'}]));
 const INVALID = new Set(["unknown","unavailable","none","null",""]);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -550,7 +550,7 @@ class NibeControlCard extends HTMLElement {
    <section id="ventilation" data-feature="ventilation" hidden>${this.ventilation()}</section>
    <style>[hidden]{display:none!important}/* Hidden views override active tab display. */.plant-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.plant-choices button{display:grid;grid-template-columns:32px 1fr;gap:5px 12px;text-align:left;padding:18px;border:1px solid var(--nc-line);border-radius:18px;background:var(--card-background-color);color:var(--primary-text-color);cursor:pointer;min-width:0}.plant-choices ha-icon{grid-row:span 2;color:var(--nc-teal)}.plant-choices b{font-size:1.1rem}.plant-choices small,.plant-choices span,.plant-choices strong,.plant-choices em{grid-column:2;font-size:.78rem;overflow-wrap:anywhere}.plant-choices small,.plant-choices span{color:var(--secondary-text-color)}.plant-choices strong{font-weight:600;margin-top:6px}.plant-choices em{font-style:normal;color:var(--secondary-text-color)}.plant-choices button:hover{background:var(--nc-card)}.plant-choices button[aria-pressed=true]{border-color:var(--nc-teal);box-shadow:inset 0 0 0 1px var(--nc-teal)}.choice-hint{font-size:.85rem;color:var(--secondary-text-color);margin:24px 0}.plant-choices [data-role]{display:inline;font-size:inherit;color:inherit;grid-column:auto}@media(max-width:520px){.plant-choices{gap:8px}.plant-choices button{grid-template-columns:1fr;padding:12px;gap:6px}.plant-choices ha-icon{grid-row:auto}.plant-choices small,.plant-choices span,.plant-choices strong,.plant-choices em{grid-column:1}.plant-choices strong{font-size:.72rem}nav{position:static}}</style>
   <style>${this.compactStyles()}</style></main>`;
-  this.bind(); this.paintValues();this.applyVisibility();this.paintSync();
+  this.bind(); this.paintValues();this.applyVisibility();this.paintSync();this.initializePlantView();
  }
  hero(){
   return `<section class="plant" aria-label="Aktueller Anlagenbetrieb">
@@ -761,6 +761,11 @@ class NibeControlCard extends HTMLElement {
     q('#maintenance-save').textContent='Ja, Einstellungen speichern';this.pendingSettings={months:n,date:d};this.pendingFilterDate=d;this.maintenanceFocus=form.querySelector('button');q('#maintenance-title').textContent='Wartungseinstellungen bestätigen?';q('#maintenance-description').textContent=`Intervall: ${n} Monate. Letzter Wechsel: ${d.split('-').reverse().join('.')}. Datum und Intervall werden in HA-Helfern gespeichert. Fehlende Helfer werden angelegt. Keine NIBE-Einstellung wird geändert.`;q('[data-maintenance-error]').textContent='';dialog.showModal();q('#maintenance-cancel').focus();
    };
   }
+ }
+ initializePlantView(){
+  const plants=['heatpump',...(this.feature('ventilation').visible?['ventilation']:[])];
+  if(plants.includes(this.selectedPlant))this.selectPlant(this.selectedPlant);
+  else if(plants.length===1)this.selectPlant(plants[0]);
  }
  selectPlant(plant){
   this.selectedPlant=plant;

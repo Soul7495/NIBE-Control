@@ -1,4 +1,6 @@
-# NIBE Control 0.11.1
+# NIBE Control 0.11.2
+
+Bei nur einer sichtbaren Anlage öffnet die Detailansicht jetzt direkt. Sind Wärmepumpe und Lüftung sichtbar, bleibt die Anlagenauswahl bestehen. Behebt [Issue #3](https://github.com/Soul7495/NIBE-Control/issues/3); Prüfung: [Review 0.11.2](docs/REVIEW-0.11.2.md).
 
 ## Fix für Home Assistant 2026.12
 
